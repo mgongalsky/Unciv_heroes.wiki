@@ -4,7 +4,7 @@ Suppose you have to add a new unit action available from map buttons.
 This is a enum.
 Add something like:
 
-DoSomething("Do something", {ImageGetter.getImage(".../DoSomething")}, key: 'd'), UncivSound.DoSmth),
+    DoSomething("Do something", {ImageGetter.getImage(".../DoSomething")}, key: 'd'), UncivSound.DoSmth),
 
 Or you can use existing icons or sounds to start up.
 
