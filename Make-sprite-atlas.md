@@ -1,0 +1,11 @@
+1. Take Images.Tileset folder from unciv/android.
+2. Change hexes you want with keeping same names. 
+Terrain hexes are in Images.Tileset/TileSets/HexaRealm/Tiles
+You can add more variants for same hexes: Grassland4.png for example. They will be treated automatically.
+3. Make altas via [Texture Packer](https://libgdx.com/wiki/tools/texture-packer).
+The typical command is (make sure Images.Tileset folder is avaliable from your current path):
+`java -cp runnable-texturepacker.jar com.badlogic.gdx.tools.texturepacker.TexturePacker Images.Tilesets`
+4. You will have altas pngs and altas file in a folder Images.Tileset-packed
+5. Rename pack.altas into Tilesets.atlas
+6. Copy everything from Images.Tileset-packed into unciv/android/assets
+7. Recompile your game
