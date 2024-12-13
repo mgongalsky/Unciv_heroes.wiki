@@ -1,3 +1,34 @@
+# Enemy Unit Click Processing Flow in the Battle System
+
+This document describes the sequence of steps and class interactions when the user clicks on an enemy unit in the battle system.
+
+---
+
+## General Principles
+The system is divided into several layers of responsibility:
+1. **User Interaction** — Managed in `BattleScreen`, where user actions (e.g., clicks) are tracked.
+2. **Request Processing** — Handled by `BattleManager`, responsible for the battle's business logic.
+3. **UI Updates** — Results are returned to `BattleScreen` to update the visual state.
+
+---
+
+## Process Steps
+
+### 1. User Clicks on an Enemy Unit
+When the user clicks on a tile containing an enemy unit, the event is handled by a click listener set up in the `addTiles` method of the `BattleScreen` class.
+
+Code example:
+```kotlin
+tileGroup.addListener(object : ClickListener() {
+    override fun clicked(event: InputEvent?, x: Float, y: Float) {
+        if (manager.isBattleOn()) {
+            handleTileClick(tileGroup, x, y) // Pass click to handler
+        }
+    }
+})
+
+
+
 # Battle Flow: Handling Clicks on Enemy Units
 
 ## 2. Processing Click in `handleTileClick`
