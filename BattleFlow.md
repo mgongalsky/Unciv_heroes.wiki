@@ -26,16 +26,13 @@ tileGroup.addListener(object : ClickListener() {
         }
     }
 })
+```
 
-
-
-# Battle Flow: Handling Clicks on Enemy Units
-
-## 2. Processing Click in `handleTileClick`
+### 2. Processing Click in `handleTileClick`
 
 The `handleTileClick` method analyzes the user's click to determine the type of action: attack, shoot, move, or an error. Based on this, a `BattleActionRequest` object is created.
 
-### Code Example:
+Code Example:
 ```kotlin
 if (manager.canShoot(currentTroop, targetPosition) && manager.isHexOccupiedByEnemy(currentTroop, targetPosition)) {
     val actionRequest = BattleActionRequest(
