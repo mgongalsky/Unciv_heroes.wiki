@@ -1,18 +1,59 @@
-1. Take Images.Tileset folder from unciv/android.
-2. Change hexes you want with keeping same names. 
-Terrain hexes are in Images.Tileset/TileSets/HexaRealm/Tiles
-You can add more variants for same hexes: Grassland4.png for example. They will be treated automatically.
-2a. Resize your hexes if necessary. The required hexagons must be right. Use [ImageMagick](https://imagemagick.org/index.php)for it:
-`"C:\Program Files\ImageMagick-7.1.0-Q16-HDRI\magick.exe" mogrify -resize 100%x116% *.png`
-3. Make pack.json file inside Images.Tileset directory:
-`{
-	maxWidth: 2048,
-	maxHeight: 2048,
-	combineSubdirectories: true,
-}`
-4. Make altas via [Texture Packer](https://libgdx.com/wiki/tools/texture-packer).
-The typical command is (make sure Images.Tileset folder is avaliable from your current path):
-`java -cp runnable-texturepacker.jar com.badlogic.gdx.tools.texturepacker.TexturePacker Images.Tilesets Images.Tilesets-packed Tilesets`
-5. You will have altas pngs and altas file in a folder Images.Tileset-packed
-6. Copy everything from Images.Tileset-packed into unciv/android/assets
-7. Recompile your game
+# Rebuilding sprite atlases
+
+The source images live in the `android/Images*` directories. The game loads the generated `.atlas`
+and `.png` files from `android/assets`; normally you should not run TexturePacker manually or copy
+its output yourself.
+
+## From Android Studio or IntelliJ IDEA
+
+1. Open the Gradle tool window.
+2. Select `Unciv_heroes > android > Tasks > graphics`.
+3. Run `packImages`.
+
+`packImages` is incremental and rebuilds only atlases whose source images changed. Android
+assemble/package tasks also invoke it automatically.
+
+Run `repackImages` when you need to rebuild every atlas regardless of timestamps.
+
+## From a terminal
+
+Windows:
+
+`gradlew.bat :android:packImages`
+
+Linux or macOS:
+
+`./gradlew :android:packImages`
+
+Force a complete rebuild:
+
+`gradlew.bat :android:repackImages`
+
+Rebuild only one atlas by passing its source folder suffix:
+
+`gradlew.bat :android:repackImages -Patlas=AbsoluteUnits`
+
+`gradlew.bat :android:repackImages -Patlas=Tilesets`
+
+Names are case-insensitive. If the name is unknown, the task prints the available atlas names and
+stops without silently doing the wrong work.
+
+## Editing terrain graphics
+
+Terrain source images are under `android/Images.Tilesets/TileSets/<tileset>/Tiles`. Keep the
+existing naming scheme because image lookup uses these paths as keys. Numbered variants such as
+`Grassland2.png`, `Grassland3.png`, and `Grassland4.png` are recognized by the tileset renderer.
+
+If a source needs geometric resizing, edit it before running `packImages`. ImageMagick is optional
+and is not required for atlas generation itself.
+
+## Generated files
+
+The task updates matching files in `android/assets`, for example:
+
+- `AbsoluteUnits.atlas`, `AbsoluteUnits.png`, `AbsoluteUnits2.png`, ...
+- `Tilesets.atlas`, `Tilesets.png`, `Tilesets2.png`, ...
+- `Atlases.json`
+
+Commit source images and the generated atlas files together so desktop and mobile builds see the
+same graphics.
