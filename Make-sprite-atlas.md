@@ -1,8 +1,7 @@
 # Rebuilding sprite atlases
 
-The source images live in the `android/Images*` directories. The game loads the generated `.atlas`
-and `.png` files from `android/assets`; normally you should not run TexturePacker manually or copy
-its output yourself.
+Source images live in the `android/Images*` directories. The game loads generated `.atlas` and
+`.png` files from `android/assets`; normally TexturePacker should not be run manually.
 
 ## From Android Studio or IntelliJ IDEA
 
@@ -10,50 +9,36 @@ its output yourself.
 2. Select `Unciv_heroes > android > Tasks > graphics`.
 3. Run `packImages`.
 
-`packImages` is incremental and rebuilds only atlases whose source images changed. Android
-assemble/package tasks also invoke it automatically.
+`packImages` is incremental. Android asset merge tasks invoke it first, so Android packages the
+current files from `android/assets` instead of stale build intermediates.
 
-Run `repackImages` when you need to rebuild every atlas regardless of timestamps.
+Run `repackImages` only when a forced rebuild is required.
 
 ## From a terminal
 
-Windows:
+Windows: `gradlew.bat :android:packImages`
 
-`gradlew.bat :android:packImages`
+Linux or macOS: `./gradlew :android:packImages`
 
-Linux or macOS:
+Force one atlas: `gradlew.bat :android:repackImages -Patlas=AbsoluteUnits`
 
-`./gradlew :android:packImages`
+Names are case-insensitive. An unknown name stops the task and prints available atlas names.
 
-Force a complete rebuild:
+## Protection for incomplete sources
 
-`gradlew.bat :android:repackImages`
+Some legacy atlases contain baked regions whose original PNG files are absent from the matching
+`android/Images*` directory. Before overwriting an existing atlas, the packer compares its regions
+with available sources. If files are missing, it stops before changing anything and reports
+examples.
 
-Rebuild only one atlas by passing its source folder suffix:
+Normal incremental `packImages` safely leaves an up-to-date legacy atlas untouched. Restore the
+complete source directory before forcing a rebuild. The destructive override
+`-PallowIncompleteSources=true` explicitly accepts that regions without source PNGs will disappear.
 
-`gradlew.bat :android:repackImages -Patlas=AbsoluteUnits`
-
-`gradlew.bat :android:repackImages -Patlas=Tilesets`
-
-Names are case-insensitive. If the name is unknown, the task prints the available atlas names and
-stops without silently doing the wrong work.
-
-## Editing terrain graphics
-
-Terrain source images are under `android/Images.Tilesets/TileSets/<tileset>/Tiles`. Keep the
-existing naming scheme because image lookup uses these paths as keys. Numbered variants such as
-`Grassland2.png`, `Grassland3.png`, and `Grassland4.png` are recognized by the tileset renderer.
-
-If a source needs geometric resizing, edit it before running `packImages`. ImageMagick is optional
-and is not required for atlas generation itself.
+For the current project, do not force-rebuild `Tilesets` until the purchased HexaRealm and Roads
+source PNGs have been recovered.
 
 ## Generated files
 
-The task updates matching files in `android/assets`, for example:
-
-- `AbsoluteUnits.atlas`, `AbsoluteUnits.png`, `AbsoluteUnits2.png`, ...
-- `Tilesets.atlas`, `Tilesets.png`, `Tilesets2.png`, ...
-- `Atlases.json`
-
-Commit source images and the generated atlas files together so desktop and mobile builds see the
-same graphics.
+The task updates matching files in `android/assets`, including `.atlas`, numbered `.png` pages, and
+`Atlases.json`. Commit complete source images and generated atlas files together.
